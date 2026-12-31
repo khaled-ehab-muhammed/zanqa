@@ -32,6 +32,7 @@ export const leaveRoom = (code: string) => rpc('leave_room', { p_code: code });
 export const startCompetition = (code: string) => rpc('start_competition', { p_code: code });
 export const startTimer = (code: string) => rpc('start_timer', { p_code: code });
 export const pauseTimer = (code: string) => rpc('pause_timer', { p_code: code });
+export const resetTimers = (code: string) => rpc('reset_timers', { p_code: code });
 export const getRoomState = (code: string) => rpc<RoomState>('get_room_state', { p_code: code });
 export const sendMessage = (code: string, body: string) => rpc('send_message', { p_code: code, p_body: body });
 export const getMessages = (code: string) => rpc<ChatMessage[]>('get_messages', { p_code: code });

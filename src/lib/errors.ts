@@ -1,7 +1,7 @@
 const MESSAGES: Record<string, string> = {
   ROOM_NOT_FOUND: 'الكود مش صحيح',
   ROOM_FULL: 'الروم دي اتملت',
-  NOT_FOUNDER: 'اللي بيبدأ الزنقة هو صاحب الروم بس',
+  NOT_FOUNDER: 'ده لصاحب الروم بس',
   ALREADY_STARTED: 'الزنقة بدأت بالفعل',
   NEED_TWO_MEMBERS: 'لازم يكونوا اتنين على الأقل عشان نبدأ',
   NOT_STARTED: 'الزنقة لسه ما بدأتش',
