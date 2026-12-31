@@ -5,11 +5,11 @@ export const appUrl = () => location.origin + location.pathname;
 
 export type SignUpResult = 'confirm' | 'exists' | 'signedin';
 
-export async function signUp(email: string, password: string, name: string): Promise<SignUpResult> {
+export async function signUp(email: string, password: string, name: string, invite?: string): Promise<SignUpResult> {
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
-    options: { data: { display_name: name }, emailRedirectTo: appUrl() },
+    options: { data: { display_name: name, invite }, emailRedirectTo: appUrl() },
   });
   if (error) throw new Error(error.message);
   // With "Confirm email" on, Supabase answers an already-registered address with a user that has no identities.

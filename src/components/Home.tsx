@@ -1,5 +1,5 @@
-import { useState, type FormEvent } from 'react';
-import { createRoom, joinRoom } from '../lib/api';
+import { useEffect, useState, type FormEvent } from 'react';
+import { createRoom, getMyRooms, joinRoom } from '../lib/api';
 import { friendlyError } from '../lib/errors';
 
 export function Home({ onEnter }: { onEnter: (code: string) => void }) {
@@ -7,6 +7,14 @@ export function Home({ onEnter }: { onEnter: (code: string) => void }) {
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState<'' | 'create' | 'join'>('');
   const [error, setError] = useState('');
+
+  const [rooms, setRooms] = useState<{ code: string; name: string }[]>([]);
+
+  useEffect(() => {
+    let dead = false;
+    getMyRooms().then((r) => { if (!dead) setRooms(r); }).catch((e) => { if (!dead) setError(friendlyError(e)); });
+    return () => { dead = true; };
+  }, []);
 
   async function run(kind: 'create' | 'join', fn: () => Promise<string>) {
     if (busy) return;
@@ -23,6 +31,15 @@ export function Home({ onEnter }: { onEnter: (code: string) => void }) {
 
   return (
     <div className="stack">
+      {rooms.length > 0 && (
+        <section className="card form">
+          <h2>زنقات</h2>
+          {rooms.map((r) => (
+            <button key={r.code} type="button" className="btn ghost" onClick={() => onEnter(r.code)}>{r.name}</button>
+          ))}
+        </section>
+      )}
+
       <form className="card form" onSubmit={(e: FormEvent) => { e.preventDefault(); void run('create', () => createRoom(roomName)); }}>
         <h2>اعمل روم جديد</h2>
         <label>

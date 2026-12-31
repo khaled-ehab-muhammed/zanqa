@@ -13,10 +13,12 @@ export function Chat({ code, roomId, me }: { code: string; roomId: string; me: s
   const [error, setError] = useState('');
   const list = useRef<HTMLOListElement>(null);
 
+  const last = messages[messages.length - 1];
+  const nearBottom = useRef(true);
   useEffect(() => {
     const el = list.current;
-    if (el) el.scrollTop = el.scrollHeight;
-  }, [messages.length]);
+    if (el && (nearBottom.current || last?.user_id === me)) el.scrollTop = el.scrollHeight;
+  }, [last?.id, last?.user_id, me]);
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -57,7 +59,8 @@ export function Chat({ code, roomId, me }: { code: string; roomId: string; me: s
         {perm === 'denied' && <span className="muted">التنبيهات مقفولة من إعدادات المتصفح</span>}
       </div>
       <p className="muted">الرسايل بتتمسح لما الروم تخلص.</p>
-      <ol className="chat-list" ref={list} aria-live="polite">
+      <ol className="chat-list" ref={list} aria-live="polite"
+        onScroll={(e) => { const el = e.currentTarget; nearBottom.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80; }}>
         {messages.length === 0 && <li className="muted">مفيش رسايل لسه — ابدأ انت.</li>}
         {messages.map((m) => (
           <li key={m.id} className={m.user_id === me ? 'msg mine' : 'msg'}>

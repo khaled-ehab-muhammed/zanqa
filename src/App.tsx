@@ -98,6 +98,14 @@ function AppInner() {
 
   const go = (code: string | null) => { location.hash = code ? `#/room/${code}` : ''; };
 
+  // Someone who signed up from an invite link lands in that room once.
+  const invite = user?.user_metadata?.invite;
+  useEffect(() => {
+    if (!profile || typeof invite !== 'string') return;
+    if (!parseRoute()) go(invite);
+    void supabase.auth.updateUser({ data: { invite: null } });
+  }, [profile, invite]);
+
   async function rename(name: string) {
     await upsertProfile(name);
     setProfile(await getProfile());
@@ -113,7 +121,7 @@ function AppInner() {
 
   if (!user) {
     const notice = cameFromEmailLink
-      ? 'لو دوست على لينك التفعيل يبقى حسابك اتفعّل. سجّل دخول بالإيميل والباسورد.'
+      ? 'لو اللينك كان للتفعيل، حسابك اتفعّل وسجّل دخول. ولو كان لتغيير الباسورد، اطلب لينك جديد وافتحه من نفس المتصفح.'
       : emailLinkFailed
         ? 'اللينك ده منتهي أو اتستخدم قبل كده. اطلب إيميل جديد.'
         : undefined;

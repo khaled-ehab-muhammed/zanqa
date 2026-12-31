@@ -33,7 +33,7 @@ export function Landing({ presetCode, notice }: Props) {
             <button className="btn ghost" onClick={() => setMode('login')}>عندي حساب</button>
           </div>
         ) : (
-          <AuthForm key={mode} initialMode={mode} />
+          <AuthForm key={mode} initialMode={mode} invite={presetCode} />
         )}
       </section>
 

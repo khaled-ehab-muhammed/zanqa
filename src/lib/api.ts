@@ -19,6 +19,12 @@ export async function getProfile(): Promise<Profile | null> {
   return data as Profile | null;
 }
 
+export async function getMyRooms(): Promise<{ code: string; name: string }[]> {
+  const { data, error } = await supabase.from('rooms').select('code, name').order('created_at', { ascending: false });
+  if (error) throw new Error(error.message);
+  return data ?? [];
+}
+
 export const upsertProfile = (name: string) => rpc('upsert_profile', { p_name: name });
 export const createRoom = (name: string) => rpc<string>('create_room', { p_name: name });
 export const joinRoom = (code: string) => rpc<string>('join_room', { p_code: code });

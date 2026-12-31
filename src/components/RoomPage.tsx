@@ -105,7 +105,7 @@ export function RoomPage({ code, onExit }: { code: string; onExit: () => void })
               {me.has_started ? 'كمّل مذاكرة' : 'ابدأ المذاكرة'}
             </button>
           )}
-          <p className="muted">الوقت بيتحسب من أول ما الزنقة بدأت، وبيتصفّر لما الكل يسيب الروم</p>
+          <p className="muted">التايمر بيقف لوحده بعد 3 ساعات متواصلة. الروم بتتمسح لو فضلت 7 أيام من غير نشاط</p>
         </section>
       )}
 

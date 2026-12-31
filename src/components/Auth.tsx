@@ -7,7 +7,7 @@ type Sent = { kind: 'confirm' | 'reset'; email: string } | null;
 
 const RESEND_WAIT = 60;
 
-export function AuthForm({ initialMode = 'signup' }: { initialMode?: Mode }) {
+export function AuthForm({ initialMode = 'signup', invite }: { initialMode?: Mode; invite?: string }) {
   const [mode, setMode] = useState<Mode>(initialMode);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -35,7 +35,7 @@ export function AuthForm({ initialMode = 'signup' }: { initialMode?: Mode }) {
     const mail = email.trim();
     try {
       if (mode === 'signup') {
-        const r = await signUp(mail, password, name.trim());
+        const r = await signUp(mail, password, name.trim(), invite);
         if (r === 'exists') { setError('الإيميل ده مسجّل قبل كده. جرّب تسجيل الدخول'); setMode('login'); }
         else if (r === 'confirm') { setSent({ kind: 'confirm', email: mail }); setWait(RESEND_WAIT); }
         // 'signedin': the app notices the new session by itself
@@ -75,7 +75,7 @@ export function AuthForm({ initialMode = 'signup' }: { initialMode?: Mode }) {
       <div className="card form" role="status">
         <h2>{sent.kind === 'confirm' ? 'بعتنالك إيميل تفعيل' : 'بعتنالك لينك تغيير الباسورد'}</h2>
         <p>
-          فتحنا رسالة على <b dir="ltr">{sent.email}</b>.{' '}
+          بعتنا رسالة على <b dir="ltr">{sent.email}</b>.{' '}
           {sent.kind === 'confirm'
             ? 'افتح الإيميل وادوس على لينك التفعيل، وبعدها ارجع هنا وسجّل دخول.'
             : 'افتح الإيميل وادوس على اللينك. افتحه من نفس المتصفح اللي طلبت منه.'}
