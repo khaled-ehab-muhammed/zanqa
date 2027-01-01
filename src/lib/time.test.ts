@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { formatDuration, liveSeconds, rankMembers } from './time.ts';
+import { formatDuration, liveSeconds, overCap, rankMembers } from './time.ts';
 
 test('formatDuration formats and clamps', () => {
   assert.equal(formatDuration(0), '0:00:00');
@@ -23,4 +23,11 @@ test('rankMembers sorts by time, then join time, then id (deterministic)', () =>
   const d = { user_id: 'd', joined_at: '2026-10-10T07:00:00Z', live: 50 };
   assert.deepEqual(rankMembers([a, b, c, d]).map((x) => x.user_id), ['c', 'b', 'd', 'a']);
   assert.deepEqual(rankMembers([d, c, b, a]).map((x) => x.user_id), ['c', 'b', 'd', 'a']);
+});
+
+test('overCap trims what runs past 3 hours', () => {
+  const start = '2026-10-10T08:00:00Z';
+  assert.equal(overCap(null, '2026-10-10T20:00:00Z', 0), 0);
+  assert.equal(overCap(start, '2026-10-10T10:00:00Z', 0), 0);
+  assert.equal(overCap(start, '2026-10-10T10:59:00Z', 120_000), 60);
 });

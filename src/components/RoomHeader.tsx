@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import type { RoomInfo } from '../lib/types';
 
-export function RoomHeader({ room, count, onError }: { room: RoomInfo; count: number; onError: (m: string) => void }) {
+type Props = { room: RoomInfo; count: number; onError: (m: string) => void; onLeave: () => void };
+
+export function RoomHeader({ room, count, onError, onLeave }: Props) {
   const [copied, setCopied] = useState('');
   const link = `${location.origin}${location.pathname}#/room/${room.code}`;
 
@@ -16,18 +18,18 @@ export function RoomHeader({ room, count, onError }: { room: RoomInfo; count: nu
   }
 
   return (
-    <section className="card">
+    <section className="card room-card">
       <div className="room-head">
         <div>
           <h2>{room.name}</h2>
           <p className="muted">{count} من {room.max_members} في الروم</p>
         </div>
         <div className="code-box">
-          <span className="muted">كود الروم</span>
-          <strong className="code" dir="ltr">{room.code}</strong>
+          <strong className="code" dir="ltr" aria-label={`كود الروم ${room.code}`}>{room.code}</strong>
           <div className="row">
             <button className="btn small" onClick={() => void copy(room.code, 'code')}>{copied === 'code' ? 'اتنسخ' : 'انسخ الكود'}</button>
             <button className="btn small ghost" onClick={() => void copy(link, 'link')}>{copied === 'link' ? 'اتنسخ' : 'انسخ الرابط'}</button>
+            <button type="button" className="link danger" onClick={onLeave}>سيب الروم</button>
           </div>
         </div>
       </div>

@@ -30,3 +30,10 @@ export function rankMembers<T extends { user_id: string; joined_at: string; live
       (a.user_id < b.user_id ? -1 : a.user_id > b.user_id ? 1 : 0),
   );
 }
+
+/** A running stretch stops counting at 3 hours (the database closes it a few minutes later at most). */
+export function overCap(startedAt: string | null, serverNow: string, msSinceFetch: number): number {
+  if (!startedAt) return 0;
+  const stretch = Math.floor((Date.parse(serverNow) - Date.parse(startedAt) + msSinceFetch) / 1000);
+  return Math.max(0, stretch - 3 * 60 * 60);
+}

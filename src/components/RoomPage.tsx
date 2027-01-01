@@ -10,6 +10,9 @@ export function RoomPage({ code, onExit }: { code: string; onExit: () => void })
   const { state, fatal, connected, fetchedAt, refresh } = useRoomState(code);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  // On narrow screens only one of the two is on screen; on wide screens both are.
+  const [tab, setTab] = useState<'board' | 'chat'>('board');
+  const [unread, setUnread] = useState(0);
 
   async function act(fn: () => Promise<void>) {
     if (busy) return;
@@ -36,17 +39,27 @@ export function RoomPage({ code, onExit }: { code: string; onExit: () => void })
   if (!state) return <p className="center muted" role="status">بنحمّل الروم...</p>;
 
   return (
-    <div className="stack">
-      {!connected && <p className="banner" role="status">حصلت مشكلة في الاتصال. بنحاول نرجع...</p>}
-      <RoomHeader room={state.room} count={state.members.length} onError={setError} />
-      <RoomBoard state={state} fetchedAt={fetchedAt} busy={busy} act={act} />
-      <Chat code={code} roomId={state.room.id} me={state.me} />
+    <div className={`room tab-${tab}`}>
+      <div className="room-tabs tabs">
+        <button type="button" className={tab === 'board' ? 'tab on' : 'tab'} aria-pressed={tab === 'board'}
+          onClick={() => setTab('board')}>الترتيب</button>
+        <button type="button" className={tab === 'chat' ? 'tab on' : 'tab'} aria-pressed={tab === 'chat'}
+          onClick={() => setTab('chat')}>
+          الشات {unread > 0 && <span className="unread-badge">{unread > 9 ? '9+' : unread}</span>}
+        </button>
+      </div>
 
+      <div className="room-main">
+      {!connected && <p className="banner" role="status">حصلت مشكلة في الاتصال. بنحاول نرجع...</p>}
+      <RoomHeader room={state.room} count={state.members.length} onError={setError} onLeave={() => {
+        if (window.confirm('متأكد إنك عايز تسيب الروم؟')) void act(async () => { await leaveRoom(code); onExit(); });
+      }} />
+      <RoomBoard state={state} fetchedAt={fetchedAt} busy={busy} act={act} />
       {error && <p className="error" role="alert">{error}</p>}
 
-      <button className="link danger" onClick={() => {
-        if (window.confirm('متأكد إنك عايز تسيب الروم؟')) void act(async () => { await leaveRoom(code); onExit(); });
-      }}>سيب الروم</button>
+      </div>
+
+      <Chat code={code} roomId={state.room.id} me={state.me} onUnread={setUnread} />
     </div>
   );
 }

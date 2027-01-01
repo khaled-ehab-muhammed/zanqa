@@ -4,7 +4,9 @@ import { sendMessage } from '../lib/api';
 import { friendlyError } from '../lib/errors';
 import { useChatAlerts } from '../lib/chatAlerts';
 
-export function Chat({ code, roomId, me }: { code: string; roomId: string; me: string }) {
+type Props = { code: string; roomId: string; me: string; onUnread: (n: number) => void };
+
+export function Chat({ code, roomId, me, onUnread }: Props) {
   const { messages, loaded, refresh } = useChat(code, roomId);
   const card = useRef<HTMLElement>(null);
   const { unread, soundOn, toggleSound, perm, enableNotifications } = useChatAlerts(messages, loaded, me, card);
@@ -15,10 +17,32 @@ export function Chat({ code, roomId, me }: { code: string; roomId: string; me: s
 
   const last = messages[messages.length - 1];
   const nearBottom = useRef(true);
+  const [newBelow, setNewBelow] = useState(false);
+
+  function toBottom() {
+    const el = list.current;
+    if (el) el.scrollTop = el.scrollHeight;
+    nearBottom.current = true;
+    setNewBelow(false);
+  }
+
+  // Follow new messages only while the reader is at the bottom; otherwise offer a button and stay put.
+  useEffect(() => {
+    if (!last) return;
+    if (nearBottom.current || last.user_id === me) toBottom();
+    else setNewBelow(true);
+  }, [last?.id]);
+
+  // The list changes size when its tab is shown or the window resizes: stay at the bottom if we were there.
   useEffect(() => {
     const el = list.current;
-    if (el && (nearBottom.current || last?.user_id === me)) el.scrollTop = el.scrollHeight;
-  }, [last?.id, last?.user_id, me]);
+    if (!el || !('ResizeObserver' in window)) return;
+    const ro = new ResizeObserver(() => { if (nearBottom.current) el.scrollTop = el.scrollHeight; });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  useEffect(() => { onUnread(unread); }, [unread, onUnread]);
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -42,7 +66,8 @@ export function Chat({ code, roomId, me }: { code: string; roomId: string; me: s
     new Date(iso).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Cairo' });
 
   return (
-    <section className="card" aria-label="الشات" ref={card}>
+    <section className="card chat-card" aria-label="الشات" ref={card}>
+      <div className="chat-head">
       <h2 className="chat-title">
         الشات
         {unread > 0 && (
@@ -56,11 +81,18 @@ export function Chat({ code, roomId, me }: { code: string; roomId: string; me: s
         {perm === 'default' && (
           <button type="button" className="btn small ghost" onClick={() => void enableNotifications()}>فعّل التنبيهات</button>
         )}
-        {perm === 'denied' && <span className="muted">التنبيهات مقفولة من إعدادات المتصفح</span>}
+        {perm === 'denied' && <span className="muted">التنبيهات مقفولة من المتصفح</span>}
       </div>
-      <p className="muted">الرسايل بتتمسح لما الروم تخلص.</p>
-      <ol className="chat-list" ref={list} aria-live="polite"
-        onScroll={(e) => { const el = e.currentTarget; nearBottom.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80; }}>
+      </div>
+      <p className="muted">الرسايل بتتمسح بعد 12 ساعة.</p>
+      <div className="chat-wrap">
+      <ol className="chat-list scroll" ref={list} aria-live="polite"
+        onScroll={(e) => {
+          const el = e.currentTarget;
+          if (!el.clientHeight) return; // hidden tab
+          nearBottom.current = el.scrollHeight - el.scrollTop - el.clientHeight < 40;
+          if (nearBottom.current) setNewBelow(false);
+        }}>
         {messages.length === 0 && <li className="muted">مفيش رسايل لسه — ابدأ انت.</li>}
         {messages.map((m) => (
           <li key={m.id} className={m.user_id === me ? 'msg mine' : 'msg'}>
@@ -69,6 +101,8 @@ export function Chat({ code, roomId, me }: { code: string; roomId: string; me: s
           </li>
         ))}
       </ol>
+      {newBelow && <button type="button" className="btn small secondary new-below" onClick={toBottom}>رسايل جديدة ↓</button>}
+      </div>
       <form className="chat-form" onSubmit={submit}>
         <input value={text} onChange={(e) => setText(e.target.value)} maxLength={300}
           placeholder="اكتب رسالة..." aria-label="اكتب رسالة" autoComplete="off" />

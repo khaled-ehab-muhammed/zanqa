@@ -145,14 +145,16 @@ function AppInner() {
   }
 
   return (
-    <main className="shell">
+    <main className="shell app">
       <header className="topbar">
         <a href="#" onClick={(e) => { e.preventDefault(); go(null); }} aria-label="الرئيسية"><Logo size={32} /></a>
         <AccountMenu name={profile.display_name} email={user.email ?? ''} onRename={rename} onLogout={() => void logout()} />
       </header>
-      {roomCode
-        ? <RoomGate key={roomCode} code={roomCode} onExit={() => go(null)} />
-        : <Home onEnter={go} />}
+      <div className="app-body">
+        {roomCode
+          ? <RoomGate key={roomCode} code={roomCode} onExit={() => go(null)} />
+          : <Home onEnter={go} />}
+      </div>
     </main>
   );
 }

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { pauseTimer, resetTimers, startCompetition, startTimer } from '../lib/api';
-import { formatDuration, liveSeconds, rankMembers } from '../lib/time';
+import { formatDuration, liveSeconds, overCap, rankMembers } from '../lib/time';
 import type { RoomState } from '../lib/types';
 
 type Props = {
@@ -21,7 +21,10 @@ export function RoomBoard({ state, fetchedAt, busy, act }: Props) {
 
   const { room } = state;
   const code = room.code;
-  const ranked = rankMembers(state.members.map((m) => ({ ...m, live: liveSeconds(m, now - fetchedAt) })));
+  const since = now - fetchedAt;
+  const ranked = rankMembers(state.members.map((m) => ({
+    ...m, live: liveSeconds(m, since) - overCap(m.active_started_at, state.server_now, since),
+  })));
   const me = ranked.find((m) => m.user_id === state.me);
   const isFounder = room.founder_id === state.me;
   const active = room.status === 'active';
@@ -56,13 +59,20 @@ export function RoomBoard({ state, fetchedAt, busy, act }: Props) {
               {me.has_started ? 'كمّل مذاكرة' : 'ابدأ المذاكرة'}
             </button>
           )}
-          <p className="muted">التايمر بيقف لوحده بعد 3 ساعات متواصلة. الروم بتتمسح لو فضلت 7 أيام من غير نشاط</p>
+          <p className="muted hint">أطول قعدة <b>3 ساعات</b>. بعدها التايمر بيقف، دوس «كمّل مذاكرة» ووقتك بيتجمع.</p>
         </section>
       )}
 
-      <section className="card" aria-label="الترتيب">
-        <h2>{active ? 'الترتيب' : 'الأعضاء'}</h2>
-        <ol className="board">
+      <section className="card board-card" aria-label="الترتيب">
+        <div className="card-head">
+          <h2>{active ? 'الترتيب' : 'الأعضاء'}</h2>
+          {active && isFounder && (
+            <button type="button" className="btn small reset" disabled={busy} onClick={() => {
+              if (window.confirm('هتصفّر وقت كل الأعضاء ومش هيرجع. متأكد؟')) void act(() => resetTimers(code));
+            }}>↺ صفّر العداد</button>
+          )}
+        </div>
+        <ol className="board scroll">
           {ranked.map((m, i) => (
             <li key={m.user_id} className={m.studying ? 'row-item studying' : 'row-item'}>
               <span className="rank">{active ? i + 1 : '•'}</span>
@@ -80,11 +90,6 @@ export function RoomBoard({ state, fetchedAt, busy, act }: Props) {
             </li>
           ))}
         </ol>
-        {active && isFounder && (
-          <button type="button" className="btn small ghost" disabled={busy} onClick={() => {
-            if (window.confirm('هتصفّر وقت كل الأعضاء ومش هيرجع. متأكد؟')) void act(() => resetTimers(code));
-          }}>صفّر العداد</button>
-        )}
       </section>
     </>
   );

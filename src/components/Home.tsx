@@ -30,13 +30,15 @@ export function Home({ onEnter }: { onEnter: (code: string) => void }) {
   }
 
   return (
-    <div className="stack">
+    <div className={rooms.length > 0 ? 'home has-rooms' : 'home'}>
       {rooms.length > 0 && (
-        <section className="card form">
+        <section className="card rooms-card">
           <h2>زنقات</h2>
-          {rooms.map((r) => (
-            <button key={r.code} type="button" className="btn ghost" onClick={() => onEnter(r.code)}>{r.name}</button>
-          ))}
+          <div className="rooms-list scroll">
+            {rooms.map((r) => (
+              <button key={r.code} type="button" className="btn ghost" onClick={() => onEnter(r.code)}>{r.name}</button>
+            ))}
+          </div>
         </section>
       )}
 
