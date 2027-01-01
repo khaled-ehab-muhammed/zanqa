@@ -14,7 +14,7 @@ const MESSAGES: Record<string, string> = {
   EMPTY_MESSAGE: 'اكتب رسالة من 1 لـ 300 حرف',
   BAD_DATE: 'التاريخ ده بعيد أوي',
   BAD_TODO: 'الكلام فاضي أو أطول من اللازم',
-  TOO_MANY_TODOS: 'كفاية 30 مهمة في اليوم',
+  TOO_MANY_TODOS: 'عندك 50 مهمة مفتوحة. خلّص أو امسح شوية الأول',
   BANNED: 'الحساب ده محظور',
   NOT_ADMIN: 'الصفحة دي للأدمن بس',
   CANNOT_TOUCH_ADMIN: 'مينفعش تحظر أو تمسح أدمن',

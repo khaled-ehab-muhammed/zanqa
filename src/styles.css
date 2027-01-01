@@ -240,7 +240,8 @@ input:focus-visible { outline: 3px solid var(--zanqa); outline-offset: 1px; bord
 .bar:focus-visible, .cell:focus-visible, .stepper button:focus-visible, .todo button:focus-visible, .close:focus-visible, textarea:focus-visible { outline: 3px solid var(--ink); outline-offset: 1px; }
 .overlay { position: fixed; inset: 0; z-index: 20; background: rgba(15, 27, 45, .55); display: grid; place-items: center; padding: 1rem; }
 .day-popup { width: min(420px, 100%); max-height: calc(100dvh - 2rem); display: grid; gap: .5rem; align-content: start; }
-.day-popup .todo-list { max-height: 30vh; margin: 0; }
+.done-list { list-style: none; margin: 0; padding: 0; overflow-wrap: anywhere; }
+.day-popup .muted { margin: 0; }
 .day-total { margin: 0; font: 800 1.15rem var(--font-head); color: var(--zanqa-dark); }
 .sessions { list-style: none; margin: 0; padding: 0; font-size: .88rem; }
 .sessions li { display: flex; justify-content: space-between; gap: .5rem; border-bottom: 1px solid var(--line); }

@@ -26,7 +26,7 @@ export function StudyPage() {
 
   // while new data loads, show empty days of the right week / month rather than the old ones
   const blank = (from: string, n: number): DaySummary[] =>
-    Array.from({ length: n }, (_, i) => ({ day: addDays(from, i), seconds: 0, todos: 0, done: 0, noted: false }));
+    Array.from({ length: n }, (_, i) => ({ day: addDays(from, i), seconds: 0, done: 0, noted: false }));
   const weekDays = weekLog?.days[0]?.day === week ? weekLog.days : blank(week, 7);
   const monthDays = monthLog?.days[0]?.day === month ? monthLog.days : blank(month, Number(monthEnd(month).slice(8)));
 
@@ -89,10 +89,10 @@ export function StudyPage() {
           {Array.from({ length: gap }, (_, i) => <span key={`gap${i}`} />)}
           {monthDays.map((d) => (
             <button key={d.day} type="button" className={d.day === today ? 'cell today' : 'cell'} onClick={() => setOpen(d)}
-              aria-label={`${dayLabel(d.day, { day: 'numeric', month: 'long' })}: ${shortHours(d.seconds)}${d.todos ? `، ${d.done} من ${d.todos} مهام` : ''}`}>
+              aria-label={`${dayLabel(d.day, { day: 'numeric', month: 'long' })}: ${shortHours(d.seconds)}${d.done ? `، خلصت ${d.done} مهام` : ''}`}>
               <span className="fill" style={{ height: `${fillRatio(d.seconds) * 100}%` }} />
               <span className="num">{Number(d.day.slice(8))}</span>
-              {(d.todos > 0 || d.noted) && <span className={d.todos && d.done === d.todos ? 'dot all' : 'dot'} />}
+              {(d.done > 0 || d.noted) && <span className={d.done ? 'dot all' : 'dot'} />}
             </button>
           ))}
         </div>

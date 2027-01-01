@@ -1,14 +1,13 @@
 import { useEffect, useState } from 'react';
 import { dayLabel, shortHours } from '../lib/dates';
 import { setDayNote, useDay } from '../lib/study';
-import { TodoList } from './TodoList';
 
 const clock = (iso: string) =>
   new Intl.DateTimeFormat('ar-EG-u-nu-latn', { timeZone: 'Africa/Cairo', hour: 'numeric', minute: '2-digit' }).format(new Date(iso));
 
 type Props = { day: string; seconds: number; onClose: () => void };
 
-/** What was planned, what got done and how long was studied on one day. */
+/** What got done and how long was studied on one day. */
 export function DayPopup({ day, seconds, onClose }: Props) {
   const { data, error, run } = useDay(day);
   const [note, setNote] = useState<string | null>(null);
@@ -19,8 +18,6 @@ export function DayPopup({ day, seconds, onClose }: Props) {
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
   }, [onClose]);
-
-  const done = data?.todos.filter((t) => t.done).length ?? 0;
 
   return (
     <div className="overlay" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
@@ -41,8 +38,11 @@ export function DayPopup({ day, seconds, onClose }: Props) {
             ))}
           </ul>
         )}
-        <h3>المهام {data && data.todos.length > 0 && <span className="muted">خلصت {done} من {data.todos.length}</span>}</h3>
-        <TodoList day={day} todos={data?.todos ?? null} run={run} />
+        <h3>المهام اللي خلصت {!!data?.todos.length && <span className="muted">{data.todos.length}</span>}</h3>
+        {data && data.todos.length === 0 && <p className="muted">مفيش مهام خلصت في اليوم ده.</p>}
+        <ul className="done-list">
+          {data?.todos.map((t) => <li key={t.id}>✓ {t.body}</li>)}
+        </ul>
         <h3>ملاحظة اليوم</h3>
         <textarea value={shown} maxLength={1000} rows={3} disabled={!data} placeholder="عملت إيه؟ وإيه اللي حصل؟"
           aria-label="ملاحظة اليوم" onChange={(e) => setNote(e.target.value)} />

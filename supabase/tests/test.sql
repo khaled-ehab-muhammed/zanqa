@@ -77,16 +77,22 @@ set role authenticated;
 select public.ok((public.get_study_log('2026-03-10', '2026-03-11') #>> '{days,0,seconds}')::int = 3600, 'history survives, overlap counted once');
 select public.ok((public.get_study_log('2026-03-10', '2026-03-11') #>> '{days,1,seconds}')::int = 3600, 'split at midnight');
 select public.ok(jsonb_array_length(public.get_day('2026-03-10') -> 'sessions') = 2, 'day sessions');
-select public.add_todo(current_date, 'chapter 1');
+select public.add_todo('chapter 1');
+select public.add_todo('chapter 2');
 select public.set_day_note(current_date, 'done');
-select public.ok(public.get_day(current_date) #>> '{todos,0,body}' = 'chapter 1', 'todo added');
-select (public.get_day(current_date) #>> '{todos,0,id}') as todo \gset
+select public.ok(jsonb_array_length(public.get_todos()) = 2, 'todos added');
+select (public.get_todos() #>> '{0,id}') as todo \gset
 set app.uid = '00000000-0000-0000-0000-00000000000c';
 select public.delete_todo(:'todo');
-select public.ok(jsonb_array_length(public.get_day(current_date) -> 'todos') = 0, 'todos are private');
+select public.ok(jsonb_array_length(public.get_todos()) = 0, 'todos are private');
 set app.uid = '00000000-0000-0000-0000-00000000000a';
 select public.set_todo(:'todo', true);
-select public.ok((public.get_day(current_date) #>> '{todos,0,done}')::boolean, 'todo done, not deleted by others');
+select (now() at time zone 'Africa/Cairo')::date as today \gset
+select public.ok(public.get_day(:'today') #>> '{todos,0,body}' = 'chapter 1', 'done task recorded today');
+select public.ok((public.get_study_log(:'today', :'today') #>> '{days,0,done}')::int = 1, 'counted in the calendar');
+select public.clear_todos();
+select public.ok(jsonb_array_length(public.get_todos()) = 0, 'list cleared');
+select public.ok(jsonb_array_length(public.get_day(:'today') -> 'todos') = 1, 'history kept');
 select public.fails($$select * from public.todos$$, 'permission denied');
 reset role;
 -- avatars
