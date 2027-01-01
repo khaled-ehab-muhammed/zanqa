@@ -3,10 +3,11 @@ import { useChat } from '../lib/useChat';
 import { sendMessage } from '../lib/api';
 import { friendlyError } from '../lib/errors';
 import { useChatAlerts } from '../lib/chatAlerts';
+import { Avatar } from './Avatar';
 
-type Props = { code: string; roomId: string; me: string; onUnread: (n: number) => void };
+type Props = { code: string; roomId: string; me: string; onUnread: (n: number) => void; avatars: Record<string, number> };
 
-export function Chat({ code, roomId, me, onUnread }: Props) {
+export function Chat({ code, roomId, me, onUnread, avatars }: Props) {
   const { messages, loaded, refresh } = useChat(code, roomId);
   const card = useRef<HTMLElement>(null);
   const { unread, soundOn, toggleSound, perm, enableNotifications } = useChatAlerts(messages, loaded, me, card);
@@ -96,7 +97,7 @@ export function Chat({ code, roomId, me, onUnread }: Props) {
         {messages.length === 0 && <li className="muted">مفيش رسايل لسه — ابدأ انت.</li>}
         {messages.map((m) => (
           <li key={m.id} className={m.user_id === me ? 'msg mine' : 'msg'}>
-            <span className="msg-name">{m.user_id === me ? 'إنت' : m.display_name}<span className="msg-time">{time(m.created_at)}</span></span>
+            <span className="msg-name">{m.user_id !== me && <Avatar id={avatars[m.user_id]} name={m.display_name} size={20} />}{m.user_id === me ? 'إنت' : m.display_name}<span className="msg-time">{time(m.created_at)}</span></span>
             <p className="msg-body" dir="auto">{m.body}</p>
           </li>
         ))}

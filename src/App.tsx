@@ -9,7 +9,8 @@ import { RoomPage } from './components/RoomPage';
 import { Logo } from './components/Logo';
 import { AdminPage } from './components/AdminPage';
 import { StudyPage } from './components/StudyPage';
-import { AccountMenu } from './components/AccountMenu';
+import { Avatar } from './components/Avatar';
+import { ProfilePage } from './components/ProfilePage';
 import { NewPasswordForm } from './components/Auth';
 import { ConfirmAccount } from './components/ConfirmAccount';
 import { confirmToken } from './lib/confirmLink';
@@ -39,7 +40,7 @@ export default function App() {
 
 function AppInner() {
   const {
-    authChecked, user, profile, profileError, admin, recovery, emailLinkFailed, endRecovery, rename, logout,
+    authChecked, user, profile, profileError, admin, recovery, emailLinkFailed, endRecovery, rename, pickAvatar, logout,
   } = useAuth();
   const [roomCode, setRoomCode] = useState<string | null>(parseRoute());
   const [hash, setHash] = useState(location.hash);
@@ -97,16 +98,20 @@ function AppInner() {
     <main className="shell app">
       <header className="topbar">
         <a href="#" onClick={(e) => { e.preventDefault(); go(null); }} aria-label="الرئيسية"><Logo size={32} /></a>
-        {!onAdminPage && !roomCode && hash !== '#/log' && <Clock variant="bar" />}
+        {!onAdminPage && !roomCode && hash !== '#/log' && hash !== '#/profile' && <Clock variant="bar" />}
         <div className="me">
         <a className="btn small ghost" href="#/log">سجلي</a>
-        <AccountMenu name={profile.display_name} email={user.email ?? ''} onRename={rename} onLogout={() => void logout()}
-          onAdmin={admin ? () => { location.hash = '#/admin'; } : undefined} />
+        <a className="account-btn" href="#/profile" aria-label={`حسابي: ${profile.display_name}`}>
+          <Avatar id={profile.avatar} name={profile.display_name} size={36} />
+        </a>
         </div>
       </header>
       <div className="app-body">
         {onAdminPage
           ? <AdminPage />
+          : hash === '#/profile'
+          ? <ProfilePage name={profile.display_name} email={user.email ?? ''} avatar={profile.avatar ?? 0}
+              onRename={rename} onAvatar={pickAvatar} onLogout={() => void logout()} isAdmin={admin} />
           : hash === '#/log'
           ? <StudyPage />
           : roomCode

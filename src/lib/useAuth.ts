@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { User } from '@supabase/supabase-js';
 import { supabase } from './supabase';
-import { getProfile, upsertProfile } from './api';
+import { getProfile, setAvatar, upsertProfile } from './api';
 import { isAdmin } from './admin';
 import { signOut } from './auth';
 import { friendlyError } from './errors';
@@ -79,6 +79,11 @@ export function useAuth() {
     setProfile(await getProfile());
   }
 
+  async function pickAvatar(avatar: number) {
+    await setAvatar(avatar);
+    setProfile(await getProfile());
+  }
+
   async function logout() {
     await signOut();
     setProfile(null);
@@ -87,6 +92,6 @@ export function useAuth() {
 
   return {
     authChecked, user, profile, profileError, admin, recovery, emailLinkFailed,
-    endRecovery: () => setRecovery(false), rename, logout,
+    endRecovery: () => setRecovery(false), rename, pickAvatar, logout,
   };
 }

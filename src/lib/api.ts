@@ -12,7 +12,7 @@ export async function getProfile(): Promise<Profile | null> {
   if (!u.user) return null;
   const { data, error } = await supabase
     .from('profiles')
-    .select('id, display_name')
+    .select('*') // includes the avatar once its migration has run
     .eq('id', u.user.id)
     .maybeSingle();
   if (error) throw new Error(error.message);
@@ -26,6 +26,8 @@ export async function getMyRooms(): Promise<{ code: string; name: string }[]> {
 }
 
 export const upsertProfile = (name: string) => rpc('upsert_profile', { p_name: name });
+export const setAvatar = (avatar: number) => rpc('set_avatar', { p_avatar: avatar });
+export const getRoomAvatars = (code: string) => rpc<Record<string, number>>('get_room_avatars', { p_code: code });
 export const createRoom = (name: string) => rpc<string>('create_room', { p_name: name });
 export async function joinRoom(code: string): Promise<string> {
   const joined = await rpc<string | null>('join_room', { p_code: code });

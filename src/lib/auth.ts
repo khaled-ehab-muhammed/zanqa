@@ -42,6 +42,12 @@ export async function setNewPassword(password: string): Promise<void> {
   if (error) throw new Error(error.message);
 }
 
+/** Checks the current password first, so an unlocked phone is not enough to take the account over. */
+export async function changePassword(email: string, current: string, next: string): Promise<void> {
+  await signIn(email, current);
+  await setNewPassword(next);
+}
+
 export async function signOut(): Promise<void> {
   await supabase.auth.signOut({ scope: 'local' }); // this device only
 }

@@ -5,6 +5,7 @@ import { friendlyError } from '../lib/errors';
 import { Chat } from './Chat';
 import { RoomHeader } from './RoomHeader';
 import { RoomBoard } from './RoomBoard';
+import { useAvatars } from '../lib/useAvatars';
 
 export function RoomPage({ code, onExit }: { code: string; onExit: () => void }) {
   const { state, fatal, connected, fetchedAt, refresh } = useRoomState(code);
@@ -13,6 +14,7 @@ export function RoomPage({ code, onExit }: { code: string; onExit: () => void })
   // On narrow screens only one of the two is on screen; on wide screens both are.
   const [tab, setTab] = useState<'board' | 'chat'>('board');
   const [unread, setUnread] = useState(0);
+  const avatars = useAvatars(code, state?.members.map((m) => m.user_id).sort().join() ?? '');
 
   async function act(fn: () => Promise<void>) {
     if (busy) return;
@@ -54,12 +56,12 @@ export function RoomPage({ code, onExit }: { code: string; onExit: () => void })
       <RoomHeader room={state.room} count={state.members.length} onError={setError} onLeave={() => {
         if (window.confirm('متأكد إنك عايز تسيب الروم؟')) void act(async () => { await leaveRoom(code); onExit(); });
       }} />
-      <RoomBoard state={state} fetchedAt={fetchedAt} busy={busy} act={act} />
+      <RoomBoard avatars={avatars} state={state} fetchedAt={fetchedAt} busy={busy} act={act} />
       {error && <p className="error" role="alert">{error}</p>}
 
       </div>
 
-      <Chat code={code} roomId={state.room.id} me={state.me} onUnread={setUnread} />
+      <Chat avatars={avatars} code={code} roomId={state.room.id} me={state.me} onUnread={setUnread} />
     </div>
   );
 }

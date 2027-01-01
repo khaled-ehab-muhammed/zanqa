@@ -2,16 +2,18 @@ import { useEffect, useState } from 'react';
 import { pauseTimer, resetTimers, startCompetition, startTimer } from '../lib/api';
 import { formatDuration, liveSeconds, overCap, rankMembers } from '../lib/time';
 import type { RoomState } from '../lib/types';
+import { Avatar } from './Avatar';
 
 type Props = {
   state: RoomState;
   fetchedAt: number;
   busy: boolean;
   act: (fn: () => Promise<void>) => Promise<void>;
+  avatars: Record<string, number>;
 };
 
 /** Waiting card or my timer, then the ranking. */
-export function RoomBoard({ state, fetchedAt, busy, act }: Props) {
+export function RoomBoard({ state, fetchedAt, busy, act, avatars }: Props) {
   const [now, setNow] = useState(Date.now());
   // 1s ticker for display only; the truth always comes from server timestamps.
   useEffect(() => {
@@ -77,6 +79,7 @@ export function RoomBoard({ state, fetchedAt, busy, act }: Props) {
             <li key={m.user_id} className={m.studying ? 'row-item studying' : 'row-item'}>
               <span className="rank">{active ? i + 1 : '•'}</span>
               <span className="who">
+                <Avatar id={avatars[m.user_id]} name={m.display_name} size={28} />
                 {m.display_name}
                 {m.user_id === state.me && <span className="tag">إنت</span>}
                 {m.is_founder && <span className="tag">صاحب الروم</span>}

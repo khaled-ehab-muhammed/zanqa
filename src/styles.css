@@ -82,16 +82,10 @@ input:focus-visible { outline: 3px solid var(--zanqa); outline-offset: 1px; bord
 .tab { flex: 1; font: 700 .95rem var(--font-body); padding: .55rem .5rem; min-height: 44px; border: 0; border-radius: 9px; background: transparent; color: var(--muted); cursor: pointer; }
 .tab.on { background: var(--ink); color: var(--cream); }
 .tab:focus-visible { outline: 3px solid var(--zanqa); outline-offset: 2px; }
-.account { position: relative; }
-.account-btn { width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--ink); background: var(--ink); color: var(--cream); font: 800 1.15rem var(--font-head); cursor: pointer; display: grid; place-items: center; padding: 0; }
+.account-btn { width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--ink); display: grid; place-items: center; text-decoration: none; }
 .account-btn:focus-visible { outline: 3px solid var(--zanqa); outline-offset: 3px; }
-.account-pop { position: absolute; top: calc(100% + .5rem); inset-inline-end: 0; z-index: 10; min-width: 240px; max-width: 86vw; background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: .9rem; box-shadow: 0 10px 30px rgba(15, 27, 45, .18); display: grid; gap: .25rem; }
 .account-name { font: 700 1.05rem var(--font-head); margin: 0; overflow-wrap: anywhere; }
 .account-mail { overflow-wrap: anywhere; margin: 0 0 .4rem; }
-.menu-item { text-align: start; font: 600 1rem var(--font-body); padding: .6rem .5rem; min-height: 44px; border: 0; border-radius: 10px; background: transparent; color: var(--ink); cursor: pointer; }
-.menu-item:hover { background: var(--cream); }
-.menu-item.danger { color: var(--zanqa-dark); }
-.menu-item:focus-visible { outline: 3px solid var(--ink); outline-offset: -2px; }
 /* mobile */
 @media (max-width: 480px) {
   body { font-size: 1rem; }
@@ -106,7 +100,6 @@ input:focus-visible { outline: 3px solid var(--zanqa); outline-offset: 1px; bord
   .hero .row .btn { flex: 1; }
   .chat-form .btn { flex: none; padding-inline: 1rem; }
   .chat-list { max-height: 40vh; }
-  .account-pop { inset-inline-end: -.25rem; }
   .row-item { padding: .6rem; gap: .4rem .5rem; }
 }
 
@@ -311,6 +304,23 @@ textarea { width: 100%; font: inherit; font-size: 16px; padding: .5rem .7rem; bo
 
 .confirm-card { justify-items: center; margin-top: 12vh; }
 .confirm-card .btn { width: 100%; }
+
+/* avatars + profile */
+.avatar { flex: none; border-radius: 50%; display: inline-block; vertical-align: middle; }
+.avatar.letter { display: inline-grid; place-items: center; background: var(--ink); color: var(--cream); font-family: var(--font-head); font-weight: 800; line-height: 1; }
+.msg-name .avatar { margin-inline-end: .3rem; }
+.profile { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: .75rem; width: 100%; max-width: 520px; margin-inline: auto; padding-inline-end: .2rem; }
+.profile > * { flex: none; }
+.profile h2, .profile h3 { margin: 0; }
+.profile h3 { font: 700 1rem var(--font-head); margin-bottom: .3rem; }
+.profile a.btn { text-align: center; text-decoration: none; }
+.profile-who { display: grid; justify-items: center; gap: .2rem; }
+.profile-who p { margin: 0; }
+.avatar-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(58px, 1fr)); gap: .5rem; }
+.avatar-pick { border: 3px solid transparent; background: none; border-radius: 50%; padding: 2px; justify-self: center; cursor: pointer; line-height: 0; }
+.avatar-pick.on { border-color: var(--zanqa); }
+.avatar-pick:focus-visible { outline: 3px solid var(--ink); }
+.toast { position: sticky; top: 0; z-index: 2; background: var(--sand); border-radius: 10px; padding: .5rem 1rem; }
 
 /* admin */
 .admin { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: .6rem; }

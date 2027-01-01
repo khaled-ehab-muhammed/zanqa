@@ -89,4 +89,14 @@ select public.set_todo(:'todo', true);
 select public.ok((public.get_day(current_date) #>> '{todos,0,done}')::boolean, 'todo done, not deleted by others');
 select public.fails($$select * from public.todos$$, 'permission denied');
 reset role;
+-- avatars
+set role authenticated;
+set app.uid = '00000000-0000-0000-0000-00000000000a';
+select public.set_avatar(5);
+select public.fails($$select public.set_avatar(99)$$, 'BAD_AVATAR');
+select public.create_room('av') as avroom \gset
+select public.ok((public.get_room_avatars(:'avroom') ->> auth.uid()::text)::int = 5, 'avatar shown in room');
+set app.uid = '00000000-0000-0000-0000-00000000000c';
+select public.fails(format('select public.get_room_avatars(%L)', :'avroom'), 'ROOM_NOT_FOUND');
+reset role;
 \echo ALL DATABASE TESTS PASSED

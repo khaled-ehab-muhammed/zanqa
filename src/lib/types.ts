@@ -27,7 +27,7 @@ export type RoomState = {
   me: string;
 };
 
-export type Profile = { id: string; display_name: string };
+export type Profile = { id: string; display_name: string; avatar?: number };
 
 export type ChatMessage = {
   id: string;
