@@ -34,10 +34,11 @@ export default function App() {
   return configMissing ? <SetupNotice /> : <AppInner />;
 }
 
-// Email links come back as "?code=..." (or "?error_description=..."). Remember that now; the address bar is tidied
-// only after supabase-js has finished reading the code (see the auth listener below).
-const cameFromEmailLink = new URLSearchParams(location.search).has('code');
-const emailLinkFailed = new URLSearchParams(location.search).has('error_description');
+// Email links come back as "#access_token=...&type=..." (or with "error_description"). Remember that now, before
+// supabase-js reads the tokens and clears the address.
+const linkParams = new URLSearchParams(location.hash.slice(1));
+const cameForNewPassword = linkParams.get('type') === 'recovery';
+const emailLinkFailed = linkParams.has('error_description') || new URLSearchParams(location.search).has('error_description');
 
 /** A person's name for the profile row: what they typed at sign-up, or the part of the email before "@". */
 function nameFor(user: User): string {
@@ -52,7 +53,7 @@ function AppInner() {
   const [user, setUser] = useState<User | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [profileError, setProfileError] = useState('');
-  const [recovery, setRecovery] = useState(false);
+  const [recovery, setRecovery] = useState(cameForNewPassword);
   const [roomCode, setRoomCode] = useState<string | null>(parseRoute());
 
   useEffect(() => {
@@ -67,10 +68,10 @@ function AppInner() {
         setUser(null);
       } else {
         setUser(u);
-        if (!u) { setProfile(null); setRecovery(false); }
+        if (!u) { setProfile(null); if (event === 'SIGNED_OUT') setRecovery(false); }
       }
       setAuthChecked(true);
-      if (cameFromEmailLink || emailLinkFailed) history.replaceState(null, '', location.pathname + location.hash);
+      if (emailLinkFailed) history.replaceState(null, '', location.pathname);
     });
     // Safety net in case the initial event never arrives (offline start).
     const t = window.setTimeout(() => setAuthChecked(true), 4000);
@@ -120,11 +121,7 @@ function AppInner() {
   if (!authChecked) return <p className="center muted" role="status">لحظة...</p>;
 
   if (!user) {
-    const notice = cameFromEmailLink
-      ? 'لو اللينك كان للتفعيل، حسابك اتفعّل وسجّل دخول. ولو كان لتغيير الباسورد، اطلب لينك جديد وافتحه من نفس المتصفح.'
-      : emailLinkFailed
-        ? 'اللينك ده منتهي أو اتستخدم قبل كده. اطلب إيميل جديد.'
-        : undefined;
+    const notice = emailLinkFailed ? 'اللينك ده منتهي أو اتستخدم قبل كده. اطلب إيميل جديد.' : undefined;
     return <Landing presetCode={roomCode ?? undefined} notice={notice} />;
   }
 
