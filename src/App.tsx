@@ -9,6 +9,8 @@ import { Landing } from './components/Landing';
 import { Home } from './components/Home';
 import { RoomPage } from './components/RoomPage';
 import { Logo } from './components/Logo';
+import { AdminPage } from './components/AdminPage';
+import { isAdmin } from './lib/admin';
 import { AccountMenu } from './components/AccountMenu';
 import { NewPasswordForm } from './components/Auth';
 
@@ -55,9 +57,11 @@ function AppInner() {
   const [profileError, setProfileError] = useState('');
   const [recovery, setRecovery] = useState(cameForNewPassword);
   const [roomCode, setRoomCode] = useState<string | null>(parseRoute());
+  const [hash, setHash] = useState(location.hash);
+  const [admin, setAdmin] = useState(false); // only decides what to show; the server checks every admin call
 
   useEffect(() => {
-    const onHash = () => setRoomCode(parseRoute());
+    const onHash = () => { setRoomCode(parseRoute()); setHash(location.hash); };
     window.addEventListener('hashchange', onHash);
     const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
       if (event === 'PASSWORD_RECOVERY') setRecovery(true);
@@ -95,6 +99,11 @@ function AppInner() {
     })();
     return () => { dead = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [userId]);
+
+  useEffect(() => {
+    setAdmin(false);
+    if (userId) isAdmin().then(setAdmin).catch(() => { /* not set up yet: no admin button */ });
   }, [userId]);
 
   const go = (code: string | null) => { location.hash = code ? `#/room/${code}` : ''; };
@@ -141,14 +150,19 @@ function AppInner() {
       : <p className="center muted" role="status">بنجهّز حسابك...</p>;
   }
 
+  const onAdminPage = admin && hash === '#/admin';
+
   return (
     <main className="shell app">
       <header className="topbar">
         <a href="#" onClick={(e) => { e.preventDefault(); go(null); }} aria-label="الرئيسية"><Logo size={32} /></a>
-        <AccountMenu name={profile.display_name} email={user.email ?? ''} onRename={rename} onLogout={() => void logout()} />
+        <AccountMenu name={profile.display_name} email={user.email ?? ''} onRename={rename} onLogout={() => void logout()}
+          onAdmin={admin ? () => { location.hash = '#/admin'; } : undefined} />
       </header>
       <div className="app-body">
-        {roomCode
+        {onAdminPage
+          ? <AdminPage />
+          : roomCode
           ? <RoomGate key={roomCode} code={roomCode} onExit={() => go(null)} />
           : <Home onEnter={go} />}
       </div>

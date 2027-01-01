@@ -227,3 +227,28 @@ input:focus-visible { outline: 3px solid var(--zanqa); outline-offset: 1px; bord
   .room-card .link.danger { font-size: .75rem; }
   .code { font-size: .95rem; letter-spacing: .03em; }
 }
+
+/* admin */
+.admin { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: .6rem; }
+.admin > * { flex: none; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .5rem; }
+.stat { display: grid; gap: .1rem; align-content: start; padding: .5rem .7rem; font-size: .85rem; }
+.stat b { font: 800 1.15rem var(--font-head); justify-self: start; }
+.stat meter { width: 100%; height: .6rem; }
+.admin > .admin-box { flex: 1; min-height: 150px; display: flex; flex-direction: column; gap: .5rem; padding: .7rem; }
+.admin-box input { min-height: 40px; padding-block: .4rem; flex: none; }
+.admin-list { flex: 1; list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; align-content: start; }
+.admin-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem; border: 2px solid var(--line); background: var(--cream); border-radius: 12px; padding: .6rem .8rem; }
+.admin-info { min-width: 0; overflow-wrap: anywhere; display: flex; flex-wrap: wrap; align-items: center; gap: .1rem .5rem; flex: 1 1 260px; }
+.admin-info .muted { flex-basis: 100%; margin: 0; font-size: .82rem; text-align: right; }
+.tag.bad { background: var(--zanqa-dark); }
+.chips { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: .35rem; }
+.chip { background: var(--paper); border: 1px solid var(--line); border-radius: 99px; padding: 0 .3rem 0 0; padding-inline-start: .7rem; font-size: .88rem; display: inline-flex; align-items: center; gap: .2rem; }
+.chip button { border: 0; background: none; color: var(--zanqa-dark); font-size: 1.3rem; min-width: 32px; min-height: 32px; cursor: pointer; }
+.admin-chat { flex-basis: 100%; list-style: none; margin: 0; padding: 0; font-size: .9rem; }
+.admin-chat li { display: flex; justify-content: space-between; gap: .5rem; align-items: center; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+@media (max-width: 860px) {
+  .shell.app:has(.admin) { height: auto; min-height: 100dvh; overflow: visible; }
+  .admin > .admin-box { min-height: 420px; max-height: 80vh; }
+  .stats { grid-template-columns: 1fr 1fr; }
+}

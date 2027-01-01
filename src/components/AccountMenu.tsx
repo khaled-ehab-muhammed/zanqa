@@ -6,10 +6,11 @@ type Props = {
   email: string;
   onRename: (name: string) => Promise<void>;
   onLogout: () => void;
+  onAdmin?: () => void;
 };
 
 /** The round account button in the top bar: shows the first letter of the name and opens a small menu. */
-export function AccountMenu({ name, email, onRename, onLogout }: Props) {
+export function AccountMenu({ name, email, onRename, onLogout, onAdmin }: Props) {
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(name);
@@ -74,6 +75,7 @@ export function AccountMenu({ name, email, onRename, onLogout }: Props) {
           ) : (
             <>
               <button type="button" role="menuitem" className="menu-item" onClick={() => { setDraft(name); setEditing(true); }}>غيّر الاسم</button>
+              {onAdmin && <button type="button" role="menuitem" className="menu-item" onClick={() => { setOpen(false); onAdmin(); }}>لوحة الأدمن</button>}
               <button type="button" role="menuitem" className="menu-item danger" onClick={onLogout}>تسجيل خروج</button>
             </>
           )}

@@ -8,10 +8,14 @@ const MESSAGES: Record<string, string> = {
   INVALID_NAME: 'الاسم لازم يكون من 2 لـ 24 حرف',
   NO_PROFILE: 'اكتب اسمك الأول',
   NOT_AUTHENTICATED: 'الجلسة خلصت، سجّل دخول تاني',
+  BANNED: 'الحساب ده محظور',
+  NOT_ADMIN: 'الصفحة دي للأدمن بس',
+  CANNOT_TOUCH_ADMIN: 'مينفعش تحظر أو تمسح أدمن',
 };
 
 // Messages that come from Supabase Auth (English text), mapped to Arabic.
 const AUTH_MESSAGES: [RegExp, string][] = [
+  [/user is banned/i, 'الحساب ده محظور'],
   [/invalid login credentials/i, 'الإيميل أو الباسورد غلط'],
   [/email not confirmed/i, 'الإيميل لسه ما اتفعّلش. افتح إيميل التفعيل، أو اطلب إرساله تاني'],
   [/password should be at least|weak password|password is too/i, 'الباسورد ضعيف. لازم 8 حروف على الأقل'],
