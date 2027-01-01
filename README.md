@@ -6,7 +6,7 @@ React + TypeScript + Vite on the front, Supabase (email accounts, Postgres + RLS
 > **Status:** live. See `PROJECT_STATUS.md`.
 
 ## 1. What you need
-- Node.js 18+ (https://nodejs.org) and a free Supabase account (https://supabase.com).
+- Node.js 20.19+ (https://nodejs.org) and a free Supabase account (https://supabase.com).
 
 ## 2. Create the backend (about 5 minutes)
 1. Supabase Dashboard → **New project**. Wait until it is ready.
@@ -22,7 +22,8 @@ cp .env.example .env      # then edit .env and paste the two values from step 2.
 npm install
 npm run dev               # open the printed http://localhost:5173
 ```
-Other commands: `npm run build` (typecheck + production build), `npm test` (unit tests for timer math / ranking).
+Other commands: `npm run build` (typecheck + production build), `npm test` (unit tests).
+Database tests (on an empty scratch Postgres only): `supabase/tests/run.sh <connection string>`.
 
 ## 4. Try it with a friend
 1. Two browsers, two accounts. A creates a room and copies the link.
@@ -30,8 +31,11 @@ Other commands: `npm run build` (typecheck + production build), `npm test` (unit
 3. A starts the room; each person starts and stops their own timer.
 
 ## 5. Deploy (optional)
-`npm run build`, then upload `dist/` to any static host (Netlify, Vercel, Cloudflare Pages, GitHub Pages).
-Set the same two `VITE_` variables in the host's settings. Hash routing means no server rewrites are needed.
+The live site is on **Vercel**, which builds and publishes every push to `main`.
+Set the two `VITE_` variables in the Vercel project settings.
+
+## Admin dashboard
+Run `0008_admin.sql`, then add your account's id to `public.admins`. The page is at `#/admin`.
 
 ## How it works (short)
 - **Identity:** Supabase Auth accounts (email + password, with a confirmation email). The display name is a profile field.

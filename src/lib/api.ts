@@ -27,7 +27,11 @@ export async function getMyRooms(): Promise<{ code: string; name: string }[]> {
 
 export const upsertProfile = (name: string) => rpc('upsert_profile', { p_name: name });
 export const createRoom = (name: string) => rpc<string>('create_room', { p_name: name });
-export const joinRoom = (code: string) => rpc<string>('join_room', { p_code: code });
+export async function joinRoom(code: string): Promise<string> {
+  const joined = await rpc<string | null>('join_room', { p_code: code });
+  if (!joined) throw new Error('ROOM_NOT_FOUND'); // the server answers a wrong code with null
+  return joined;
+}
 export const leaveRoom = (code: string) => rpc('leave_room', { p_code: code });
 export const startCompetition = (code: string) => rpc('start_competition', { p_code: code });
 export const startTimer = (code: string) => rpc('start_timer', { p_code: code });

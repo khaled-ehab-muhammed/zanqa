@@ -38,5 +38,5 @@ export async function setNewPassword(password: string): Promise<void> {
 }
 
 export async function signOut(): Promise<void> {
-  await supabase.auth.signOut();
+  await supabase.auth.signOut({ scope: 'local' }); // this device only
 }

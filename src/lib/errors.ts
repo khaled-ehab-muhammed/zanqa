@@ -8,6 +8,10 @@ const MESSAGES: Record<string, string> = {
   INVALID_NAME: 'الاسم لازم يكون من 2 لـ 24 حرف',
   NO_PROFILE: 'اكتب اسمك الأول',
   NOT_AUTHENTICATED: 'الجلسة خلصت، سجّل دخول تاني',
+  TOO_MANY_ROOMS: 'وصلت للحد: 5 رومات. سيب واحدة الأول',
+  TOO_MANY_ATTEMPTS: 'جرّبت أكواد غلط كتير. استنى 10 دقايق',
+  RATE_LIMIT: 'بتبعت بسرعة. استنى ثانيتين',
+  EMPTY_MESSAGE: 'اكتب رسالة من 1 لـ 300 حرف',
   BANNED: 'الحساب ده محظور',
   NOT_ADMIN: 'الصفحة دي للأدمن بس',
   CANNOT_TOUCH_ADMIN: 'مينفعش تحظر أو تمسح أدمن',
@@ -45,5 +49,6 @@ export function friendlyError(e: unknown): string {
   const auth = AUTH_MESSAGES.find(([re]) => re.test(raw));
   if (auth) return auth[1];
   if (isNetworkError(e)) return 'حصلت مشكلة في الاتصال. بنحاول نرجع...';
-  return 'حصلت مشكلة غير متوقعة: ' + (e instanceof Error ? e.message : String(e));
+  console.error(e); // the details are for the developer, not for the person studying
+  return 'حصلت مشكلة غير متوقعة. جرّب تاني';
 }
