@@ -298,6 +298,9 @@ textarea { width: 100%; font: inherit; font-size: 16px; padding: .5rem .7rem; bo
   .rooms-list, .todo-list { max-height: 30vh; }
 }
 
+.confirm-card { justify-items: center; margin-top: 12vh; }
+.confirm-card .btn { width: 100%; }
+
 /* admin */
 .admin { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: .6rem; }
 .admin > * { flex: none; }

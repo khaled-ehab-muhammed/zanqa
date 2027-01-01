@@ -77,7 +77,7 @@ export function AuthForm({ initialMode = 'signup', invite }: { initialMode?: Mod
         <p>
           بعتنا رسالة على <b dir="ltr">{sent.email}</b>.{' '}
           {sent.kind === 'confirm'
-            ? 'افتح الإيميل وادوس على لينك التفعيل، وبعدها ارجع هنا وسجّل دخول.'
+            ? 'افتح الإيميل وادوس على «تفعيل حسابي»، وبعدها دوس «تفعيل» في الصفحة اللي هتفتح.'
             : 'افتح الإيميل وادوس على اللينك. افتحه من نفس المتصفح اللي طلبت منه.'}
         </p>
         <p className="muted">لو ما لقيتهاش، بُص في Spam أو Promotions.</p>

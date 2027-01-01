@@ -1,12 +1,28 @@
 <!-- Supabase Dashboard -> Authentication -> Emails -> "Confirm sign up".
-     Subject:  فعّل حسابك في زنقة -->
-<div dir="rtl" style="font-family:Tahoma,Arial,sans-serif;background:#FFF6E8;padding:24px;color:#0F1B2D">
-  <div style="max-width:480px;margin:auto;background:#fff;border-radius:14px;padding:24px;border:1px solid #E6DCC9">
-    <h2 style="margin:0 0 12px">أهلًا بيك في زنقة 👋</h2>
-    <p style="line-height:1.8">دوس على الزرار ده عشان تفعّل حسابك وتبدأ:</p>
-    <p style="text-align:center;margin:24px 0">
-      <a href="{{ .ConfirmationURL }}" style="background:#FF4D2E;color:#0F1B2D;text-decoration:none;font-weight:bold;padding:12px 28px;border-radius:12px;display:inline-block">فعّل حسابي</a>
-    </p>
-    <p style="color:#5B6676;font-size:14px;line-height:1.8">لو ما عملتش حساب في زنقة، تجاهل الرسالة دي.</p>
-  </div>
+     Subject:  فعّل حسابك في زنقة
+     Paste this only AFTER the website with the "/#/confirm" page is published. -->
+<div dir="rtl" style="background:#FFF6E8;padding:24px 12px;font-family:Tahoma,Arial,sans-serif;color:#0F1B2D">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:460px;margin:0 auto;background:#ffffff;border:1px solid #E6DCC9;border-radius:18px;overflow:hidden">
+    <tr>
+      <td align="center" style="background:#0F1B2D;padding:28px 20px 22px">
+        <img src="{{ .SiteURL }}/apple-touch-icon.png" width="64" height="64" alt="" style="display:block;border-radius:16px;border:2px solid #FFF6E8">
+        <div style="color:#FFF6E8;font-size:30px;font-weight:bold;margin-top:10px">زنقة</div>
+        <div style="color:#F2D9A8;font-size:14px;margin-top:2px">مذاكرة مع الشلة، والوقت محسوب</div>
+      </td>
+    </tr>
+    <tr><td style="background:#FF4D2E;height:5px;line-height:5px;font-size:0">&nbsp;</td></tr>
+    <tr>
+      <td align="center" style="padding:28px 24px 8px">
+        <div style="font-size:21px;font-weight:bold">أهلًا يا {{ .Data.display_name }} 👋</div>
+        <p style="font-size:16px;line-height:1.9;margin:12px 0 22px">حسابك جاهز تقريبًا.<br>فاضل بس تفعّله.</p>
+        <a href="{{ .SiteURL }}#/confirm?token_hash={{ .TokenHash }}&amp;type=email"
+           style="display:inline-block;background:#FF4D2E;color:#0F1B2D;font-size:18px;font-weight:bold;text-decoration:none;padding:14px 44px;border-radius:12px">تفعيل حسابي</a>
+      </td>
+    </tr>
+    <tr>
+      <td align="center" style="padding:18px 24px 26px">
+        <p style="color:#5B6676;font-size:13px;line-height:1.8;margin:0;border-top:1px solid #E6DCC9;padding-top:16px">لو ما عملتش حساب في زنقة، تجاهل الرسالة دي ومش هيحصل حاجة.</p>
+      </td>
+    </tr>
+  </table>
 </div>

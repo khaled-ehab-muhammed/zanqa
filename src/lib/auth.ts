@@ -22,6 +22,11 @@ export async function signIn(email: string, password: string): Promise<void> {
   if (error) throw new Error(error.message);
 }
 
+export async function confirmEmail(tokenHash: string): Promise<void> {
+  const { error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type: 'email' });
+  if (error) throw new Error(error.message);
+}
+
 export async function resendConfirmation(email: string): Promise<void> {
   const { error } = await supabase.auth.resend({ type: 'signup', email, options: { emailRedirectTo: appUrl() } });
   if (error) throw new Error(error.message);

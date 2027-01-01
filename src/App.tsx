@@ -11,6 +11,8 @@ import { AdminPage } from './components/AdminPage';
 import { StudyPage } from './components/StudyPage';
 import { AccountMenu } from './components/AccountMenu';
 import { NewPasswordForm } from './components/Auth';
+import { ConfirmAccount } from './components/ConfirmAccount';
+import { confirmToken } from './lib/confirmLink';
 
 function parseRoute(): string | null {
   const m = location.hash.match(/^#\/room\/([A-Za-z0-9]{6})$/);
@@ -40,9 +42,15 @@ function AppInner() {
   } = useAuth();
   const [roomCode, setRoomCode] = useState<string | null>(parseRoute());
   const [hash, setHash] = useState(location.hash);
+  const [confirm, setConfirm] = useState(() => confirmToken(location.hash));
 
   useEffect(() => {
-    const onHash = () => { setRoomCode(parseRoute()); setHash(location.hash); };
+    const onHash = () => {
+      setRoomCode(parseRoute());
+      setHash(location.hash);
+      const token = confirmToken(location.hash);
+      if (token) setConfirm(token);
+    };
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
@@ -58,6 +66,8 @@ function AppInner() {
   }, [profile, invite]);
 
   if (!authChecked) return <p className="center muted" role="status">لحظة...</p>;
+
+  if (confirm) return <ConfirmAccount token={confirm} onDone={() => { setConfirm(null); setHash(location.hash); }} />;
 
   if (!user) {
     const notice = emailLinkFailed ? 'اللينك ده منتهي أو اتستخدم قبل كده. اطلب إيميل جديد.' : undefined;
