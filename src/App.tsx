@@ -13,6 +13,7 @@ import { AccountMenu } from './components/AccountMenu';
 import { NewPasswordForm } from './components/Auth';
 import { ConfirmAccount } from './components/ConfirmAccount';
 import { confirmToken } from './lib/confirmLink';
+import { Clock } from './components/Clock';
 
 function parseRoute(): string | null {
   const m = location.hash.match(/^#\/room\/([A-Za-z0-9]{6})$/);
@@ -96,6 +97,7 @@ function AppInner() {
     <main className="shell app">
       <header className="topbar">
         <a href="#" onClick={(e) => { e.preventDefault(); go(null); }} aria-label="الرئيسية"><Logo size={32} /></a>
+        {!onAdminPage && !roomCode && hash !== '#/log' && <Clock variant="bar" />}
         <div className="me">
         <a className="btn small ghost" href="#/log">سجلي</a>
         <AccountMenu name={profile.display_name} email={user.email ?? ''} onRename={rename} onLogout={() => void logout()}

@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { createRoom, getMyRooms, joinRoom } from '../lib/api';
 import { friendlyError } from '../lib/errors';
 import { TodoBox } from './TodoBox';
+import { Clock } from './Clock';
 
 export function Home({ onEnter }: { onEnter: (code: string) => void }) {
   const [roomName, setRoomName] = useState('');
@@ -47,6 +48,7 @@ export function Home({ onEnter }: { onEnter: (code: string) => void }) {
       </div>
 
       <div className="home-forms">
+        <Clock variant="card" />
       <form className="card form" onSubmit={(e: FormEvent) => { e.preventDefault(); void run('create', () => createRoom(roomName)); }}>
         <h2>اعمل روم جديد</h2>
         <label>
