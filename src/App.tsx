@@ -8,6 +8,7 @@ import { Home } from './components/Home';
 import { RoomPage } from './components/RoomPage';
 import { Logo } from './components/Logo';
 import { AdminPage } from './components/AdminPage';
+import { StudyPage } from './components/StudyPage';
 import { AccountMenu } from './components/AccountMenu';
 import { NewPasswordForm } from './components/Auth';
 
@@ -85,12 +86,17 @@ function AppInner() {
     <main className="shell app">
       <header className="topbar">
         <a href="#" onClick={(e) => { e.preventDefault(); go(null); }} aria-label="الرئيسية"><Logo size={32} /></a>
+        <div className="me">
+        <a className="btn small ghost" href="#/log">سجلي</a>
         <AccountMenu name={profile.display_name} email={user.email ?? ''} onRename={rename} onLogout={() => void logout()}
           onAdmin={admin ? () => { location.hash = '#/admin'; } : undefined} />
+        </div>
       </header>
       <div className="app-body">
         {onAdminPage
           ? <AdminPage />
+          : hash === '#/log'
+          ? <StudyPage />
           : roomCode
           ? <RoomGate key={roomCode} code={roomCode} onExit={() => go(null)} />
           : <Home onEnter={go} />}

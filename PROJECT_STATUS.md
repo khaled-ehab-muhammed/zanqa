@@ -8,3 +8,9 @@ Rounds with a winner and study history; account deletion, privacy page, report/b
 
 ## Checks
 `npm test`, `npm run build`, and `supabase/tests/run.sh` (database rules).
+
+## سجل المذاكرة ومهامي
+
+- `supabase/migrations/0011_study_log.sql`: يتشغّل قبل رفع الموقع.
+- `#/log`: شارت الأسبوع وكالندر الشهر (المربع كامل عند 12 ساعة).
+- مهامي في اللوبي، ومربوطة بأيام الكالندر مع ملاحظة لكل يوم.

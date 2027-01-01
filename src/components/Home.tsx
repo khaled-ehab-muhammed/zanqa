@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { createRoom, getMyRooms, joinRoom } from '../lib/api';
 import { friendlyError } from '../lib/errors';
+import { TodoBox } from './TodoBox';
 
 export function Home({ onEnter }: { onEnter: (code: string) => void }) {
   const [roomName, setRoomName] = useState('');
@@ -30,18 +31,22 @@ export function Home({ onEnter }: { onEnter: (code: string) => void }) {
   }
 
   return (
-    <div className={rooms.length > 0 ? 'home has-rooms' : 'home'}>
-      {rooms.length > 0 && (
-        <section className="card rooms-card">
-          <h2>زنقات</h2>
-          <div className="rooms-list scroll">
-            {rooms.map((r) => (
-              <button key={r.code} type="button" className="btn ghost" onClick={() => onEnter(r.code)}>{r.name}</button>
-            ))}
-          </div>
-        </section>
-      )}
+    <div className="home">
+      <div className="home-lists">
+        {rooms.length > 0 && (
+          <section className="card rooms-card">
+            <h2>زنقات</h2>
+            <div className="rooms-list scroll">
+              {rooms.map((r) => (
+                <button key={r.code} type="button" className="btn ghost" onClick={() => onEnter(r.code)}>{r.name}</button>
+              ))}
+            </div>
+          </section>
+        )}
+        <TodoBox />
+      </div>
 
+      <div className="home-forms">
       <form className="card form" onSubmit={(e: FormEvent) => { e.preventDefault(); void run('create', () => createRoom(roomName)); }}>
         <h2>اعمل روم جديد</h2>
         <label>
@@ -61,7 +66,8 @@ export function Home({ onEnter }: { onEnter: (code: string) => void }) {
         <button className="btn secondary" disabled={!!busy}>{busy === 'join' ? 'بندخّلك...' : 'ادخل الروم'}</button>
       </form>
 
-      {error && <p className="error" role="alert">{error}</p>}
+        {error && <p className="error" role="alert">{error}</p>}
+      </div>
     </div>
   );
 }

@@ -63,4 +63,30 @@ insert into public.rooms (id, code, name, founder_id, last_activity_at)
 values ('10000000-0000-0000-0000-000000000000', 'IDLE00', 'idle', '00000000-0000-0000-0000-00000000000a', now() - interval '8 days');
 select public.cleanup_zanqa();
 select public.ok(not exists (select 1 from public.rooms where code = 'IDLE00'), 'idle room removed');
+-- study history, to-do list and notes
+set role authenticated;
+set app.uid = '00000000-0000-0000-0000-00000000000a';
+select public.create_room('log') as logroom \gset
+reset role;
+insert into public.study_sessions (room_id, user_id, started_at, ended_at)
+select id, founder_id, timestamp '2026-03-10 23:00' at time zone 'Africa/Cairo', timestamp '2026-03-11 01:00' at time zone 'Africa/Cairo' from public.rooms where code = :'logroom';
+insert into public.study_sessions (room_id, user_id, started_at, ended_at)
+select id, founder_id, timestamp '2026-03-10 23:30' at time zone 'Africa/Cairo', timestamp '2026-03-10 23:45' at time zone 'Africa/Cairo' from public.rooms where code = :'logroom';
+delete from public.rooms where code = :'logroom';
+set role authenticated;
+select public.ok((public.get_study_log('2026-03-10', '2026-03-11') #>> '{days,0,seconds}')::int = 3600, 'history survives, overlap counted once');
+select public.ok((public.get_study_log('2026-03-10', '2026-03-11') #>> '{days,1,seconds}')::int = 3600, 'split at midnight');
+select public.ok(jsonb_array_length(public.get_day('2026-03-10') -> 'sessions') = 2, 'day sessions');
+select public.add_todo(current_date, 'chapter 1');
+select public.set_day_note(current_date, 'done');
+select public.ok(public.get_day(current_date) #>> '{todos,0,body}' = 'chapter 1', 'todo added');
+select (public.get_day(current_date) #>> '{todos,0,id}') as todo \gset
+set app.uid = '00000000-0000-0000-0000-00000000000c';
+select public.delete_todo(:'todo');
+select public.ok(jsonb_array_length(public.get_day(current_date) -> 'todos') = 0, 'todos are private');
+set app.uid = '00000000-0000-0000-0000-00000000000a';
+select public.set_todo(:'todo', true);
+select public.ok((public.get_day(current_date) #>> '{todos,0,done}')::boolean, 'todo done, not deleted by others');
+select public.fails($$select * from public.todos$$, 'permission denied');
+reset role;
 \echo ALL DATABASE TESTS PASSED
